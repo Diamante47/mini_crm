@@ -1,0 +1,360 @@
+{% extends 'crm/base_crm.html' %}
+
+{% block title %}Configuración del Negocio{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Configuración del Negocio</h1>
+      <p class="text-secondary small mb-0">
+        Personaliza la marca, colores, servicios de la landing y las etapas del embudo comercial.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'landing' %}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+        <i class="bi bi-globe2 me-1"></i>Ver Landing Pública
+      </a>
+      <a href="{% url 'crm_dashboard' %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i>Volver al Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <!-- Columna izquierda: Marca y datos de empresa -->
+    <div class="col-lg-6">
+      <section class="crm-panel p-4">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">
+          <i class="bi bi-building-gear me-1"></i>Identidad de Marca y Contacto
+        </h2>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="guardar_empresa">
+
+          {% if empresa_form.non_field_errors %}
+            <div class="alert alert-danger small">{{ empresa_form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="{{ empresa_form.nombre_comercial.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.nombre_comercial.label }} <span class="text-danger">*</span>
+              </label>
+              {{ empresa_form.nombre_comercial }}
+              {% if empresa_form.nombre_comercial.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.nombre_comercial.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="{{ empresa_form.eslogan.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.eslogan.label }}
+              </label>
+              {{ empresa_form.eslogan }}
+              {% if empresa_form.eslogan.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.eslogan.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="{{ empresa_form.descripcion_corta.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.descripcion_corta.label }}
+              </label>
+              {{ empresa_form.descripcion_corta }}
+              {% if empresa_form.descripcion_corta.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.descripcion_corta.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label for="{{ empresa_form.telefono_whatsapp.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.telefono_whatsapp.label }} <span class="text-danger">*</span>
+              </label>
+              {{ empresa_form.telefono_whatsapp }}
+              <div class="form-text">Sin +, ej. 593998451230.</div>
+              {% if empresa_form.telefono_whatsapp.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.telefono_whatsapp.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label for="{{ empresa_form.correo.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.correo.label }}
+              </label>
+              {{ empresa_form.correo }}
+              {% if empresa_form.correo.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.correo.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-7">
+              <label for="{{ empresa_form.direccion.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.direccion.label }}
+              </label>
+              {{ empresa_form.direccion }}
+              {% if empresa_form.direccion.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.direccion.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-5">
+              <label for="{{ empresa_form.ciudad.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.ciudad.label }}
+              </label>
+              {{ empresa_form.ciudad }}
+              {% if empresa_form.ciudad.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.ciudad.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-6">
+              <label for="{{ empresa_form.color_primario.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.color_primario.label }}
+              </label>
+              <div class="d-flex align-items-center gap-2">
+                {{ empresa_form.color_primario }}
+                <code class="small text-secondary js-color-hex" data-target="{{ empresa_form.color_primario.id_for_label }}">{{ empresa_form.color_primario.value|default:"#1E3A5F" }}</code>
+              </div>
+              {% if empresa_form.color_primario.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.color_primario.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-6">
+              <label for="{{ empresa_form.color_acento.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.color_acento.label }}
+              </label>
+              <div class="d-flex align-items-center gap-2">
+                {{ empresa_form.color_acento }}
+                <code class="small text-secondary js-color-hex" data-target="{{ empresa_form.color_acento.id_for_label }}">{{ empresa_form.color_acento.value|default:"#D97706" }}</code>
+              </div>
+              {% if empresa_form.color_acento.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.color_acento.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="{{ empresa_form.logo.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.logo.label }}
+              </label>
+              {% if empresa_instancia.logo %}
+                <div class="d-flex align-items-center gap-3 p-2 mb-2 bg-light border rounded-3">
+                  <img src="{{ empresa_instancia.logo.url }}" alt="{{ empresa_instancia.nombre_comercial }}" style="max-height: 44px; width: auto;">
+                  <span class="small text-secondary">Logo actual activo</span>
+                </div>
+              {% endif %}
+              {{ empresa_form.logo }}
+              <div class="form-text">Solo imágenes PNG, JPG o WEBP. Tamaño máximo: 2 MB.</div>
+              {% if empresa_form.logo.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.logo.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="{{ empresa_form.servicios_destacados.id_for_label }}" class="form-label small fw-semibold">
+                {{ empresa_form.servicios_destacados.label }}
+              </label>
+              {{ empresa_form.servicios_destacados }}
+              <div class="form-text">Un servicio por línea. Se muestran en la landing y en el selector del formulario.</div>
+              {% if empresa_form.servicios_destacados.errors %}
+                <div class="text-danger small mt-1">{{ empresa_form.servicios_destacados.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <div class="form-check form-switch bg-light border rounded-3 p-3 ps-5">
+                {{ empresa_form.mostrar_boton_crm_header }}
+                <label for="{{ empresa_form.mostrar_boton_crm_header.id_for_label }}" class="form-check-label small fw-semibold">
+                  {{ empresa_form.mostrar_boton_crm_header.label }}
+                </label>
+                <div class="form-text mt-1">
+                  Si lo desactivas, se oculta "Ir al CRM / Acceso CRM" en el encabezado y queda solo "Acceso equipo" en el footer.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 pt-2">
+              <button type="submit" class="btn btn-primario rounded-pill px-4 w-100">
+                <i class="bi bi-check2-circle me-1"></i>Guardar Configuración de Empresa
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Columna derecha: Gestión y orden de etapas -->
+    <div class="col-lg-6 d-flex flex-column gap-4">
+      <section class="crm-panel p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">
+            <i class="bi bi-kanban me-1"></i>Etapas del Embudo Comercial
+          </h2>
+          <span class="badge bg-light text-dark border">{{ etapa_forms|length }} etapas</span>
+        </div>
+
+        <form method="post" id="form-actualizar-etapas" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="actualizar_etapas">
+
+          <div class="d-grid gap-3">
+            {% for etapa, eform in etapa_forms %}
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="row g-2 align-items-center">
+                  <div class="col-7 col-sm-5">
+                    <label for="{{ eform.nombre.id_for_label }}" class="form-label small text-secondary mb-1">Nombre</label>
+                    {{ eform.nombre }}
+                    {% if eform.nombre.errors %}
+                      <div class="text-danger small mt-1">{{ eform.nombre.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-5 col-sm-2">
+                    <label for="{{ eform.orden.id_for_label }}" class="form-label small text-secondary mb-1">Orden</label>
+                    {{ eform.orden }}
+                    {% if eform.orden.errors %}
+                      <div class="text-danger small mt-1">{{ eform.orden.errors|join:", " }}</div>
+                    {% endif %}
+                  </div>
+                  <div class="col-4 col-sm-2">
+                    <label for="{{ eform.color_badge.id_for_label }}" class="form-label small text-secondary mb-1">Color</label>
+                    {{ eform.color_badge }}
+                  </div>
+                  <div class="col-8 col-sm-3 d-flex justify-content-end align-items-end gap-1 pt-sm-4">
+                    <button type="submit"
+                            form="form-mover-subir-{{ etapa.pk }}"
+                            class="btn btn-outline-secondary btn-sm"
+                            title="Subir etapa"
+                            {% if forloop.first %}disabled{% endif %}>
+                      <i class="bi bi-arrow-up"></i>
+                    </button>
+                    <button type="submit"
+                            form="form-mover-bajar-{{ etapa.pk }}"
+                            class="btn btn-outline-secondary btn-sm"
+                            title="Bajar etapa"
+                            {% if forloop.last %}disabled{% endif %}>
+                      <i class="bi bi-arrow-down"></i>
+                    </button>
+                    <button type="submit"
+                            form="form-eliminar-etapa-{{ etapa.pk }}"
+                            class="btn btn-outline-danger btn-sm"
+                            title="Eliminar etapa"
+                            {% if etapa.total_prospectos > 0 or etapa_forms|length <= 1 %}disabled{% endif %}>
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 pt-2 border-top">
+                  <div class="d-flex flex-wrap gap-3 small">
+                    <div class="form-check mb-0">
+                      {{ eform.es_ganada }}
+                      <label for="{{ eform.es_ganada.id_for_label }}" class="form-check-label">Ganada</label>
+                    </div>
+                    <div class="form-check mb-0">
+                      {{ eform.es_perdida }}
+                      <label for="{{ eform.es_perdida.id_for_label }}" class="form-check-label">Perdida</label>
+                    </div>
+                  </div>
+                  <span class="small text-muted">{{ etapa.total_prospectos }} prospecto(s)</span>
+                </div>
+                {% if eform.non_field_errors %}
+                  <div class="text-danger small mt-2">{{ eform.non_field_errors|join:", " }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primario rounded-pill px-4 w-100">
+              <i class="bi bi-save me-1"></i>Guardar Cambios en Etapas
+            </button>
+          </div>
+        </form>
+
+        <!-- Formularios auxiliares fuera del formulario principal para reordenar/eliminar -->
+        {% for etapa, _ in etapa_forms %}
+          <form method="post" id="form-mover-subir-{{ etapa.pk }}" class="d-none">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="mover_etapa">
+            <input type="hidden" name="etapa_id" value="{{ etapa.pk }}">
+            <input type="hidden" name="direccion" value="subir">
+          </form>
+          <form method="post" id="form-mover-bajar-{{ etapa.pk }}" class="d-none">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="mover_etapa">
+            <input type="hidden" name="etapa_id" value="{{ etapa.pk }}">
+            <input type="hidden" name="direccion" value="bajar">
+          </form>
+          <form method="post" id="form-eliminar-etapa-{{ etapa.pk }}" class="d-none">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="eliminar_etapa">
+            <input type="hidden" name="etapa_id" value="{{ etapa.pk }}">
+          </form>
+        {% endfor %}
+      </section>
+
+      <!-- Agregar nueva etapa -->
+      <section class="crm-panel p-4">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">
+          <i class="bi bi-plus-circle me-1"></i>Agregar Nueva Etapa
+        </h2>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="crear_etapa">
+
+          {% if nueva_etapa_form.non_field_errors %}
+            <div class="alert alert-danger small">{{ nueva_etapa_form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-sm-6">
+              <label for="{{ nueva_etapa_form.nombre.id_for_label }}" class="form-label small fw-semibold">Nombre</label>
+              {{ nueva_etapa_form.nombre }}
+              {% if nueva_etapa_form.nombre.errors %}
+                <div class="text-danger small mt-1">{{ nueva_etapa_form.nombre.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="{{ nueva_etapa_form.orden.id_for_label }}" class="form-label small fw-semibold">Orden</label>
+              {{ nueva_etapa_form.orden }}
+            </div>
+            <div class="col-6 col-sm-3">
+              <label for="{{ nueva_etapa_form.color_badge.id_for_label }}" class="form-label small fw-semibold">Color</label>
+              {{ nueva_etapa_form.color_badge }}
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-3 pt-1 small">
+              <div class="form-check">
+                {{ nueva_etapa_form.es_ganada }}
+                <label for="{{ nueva_etapa_form.es_ganada.id_for_label }}" class="form-check-label">Etapa ganada</label>
+              </div>
+              <div class="form-check">
+                {{ nueva_etapa_form.es_perdida }}
+                <label for="{{ nueva_etapa_form.es_perdida.id_for_label }}" class="form-check-label">Etapa perdida</label>
+              </div>
+            </div>
+            <div class="col-12 pt-2">
+              <button type="submit" class="btn btn-acento rounded-pill px-4 w-100">
+                <i class="bi bi-plus-lg me-1"></i>Crear Etapa
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    (function () {
+      document.querySelectorAll('.js-color-hex').forEach(function (label) {
+        const input = document.getElementById(label.getAttribute('data-target'));
+        if (!input) return;
+        input.addEventListener('input', function () {
+          label.textContent = input.value.toUpperCase();
+        });
+      });
+    })();
+  </script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'crm/base_crm.html' %}
+
+{% block title %}Nuevo Prospecto{% endblock %}
+
+{% block content %}
+  <div class="mb-3">
+    <a href="{% url 'crm_dashboard' %}" class="text-decoration-none small text-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Volver al dashboard
+    </a>
+  </div>
+
+  <div class="crm-panel p-4 p-md-5 mx-auto" style="max-width: 820px;">
+    <h1 class="h4 fw-bold mb-1">Registrar Nuevo Prospecto</h1>
+    <p class="small text-secondary mb-4">Agrega un cliente potencial recibido por WhatsApp, llamada o referido.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="{{ form.nombre.id_for_label }}" class="form-label small fw-semibold">{{ form.nombre.label }} *</label>
+          {{ form.nombre }}
+          {% if form.nombre.errors %}<div class="text-danger small mt-1">{{ form.nombre.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.telefono.id_for_label }}" class="form-label small fw-semibold">{{ form.telefono.label }} *</label>
+          {{ form.telefono }}
+          {% if form.telefono.errors %}<div class="text-danger small mt-1">{{ form.telefono.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.correo.id_for_label }}" class="form-label small fw-semibold">{{ form.correo.label }}</label>
+          {{ form.correo }}
+          {% if form.correo.errors %}<div class="text-danger small mt-1">{{ form.correo.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.ciudad.id_for_label }}" class="form-label small fw-semibold">{{ form.ciudad.label }}</label>
+          {{ form.ciudad }}
+        </div>
+        <div class="col-md-8">
+          <label for="{{ form.servicio_interes.id_for_label }}" class="form-label small fw-semibold">{{ form.servicio_interes.label }} *</label>
+          {{ form.servicio_interes }}
+          {% if form.servicio_interes.errors %}<div class="text-danger small mt-1">{{ form.servicio_interes.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.origen.id_for_label }}" class="form-label small fw-semibold">{{ form.origen.label }}</label>
+          {{ form.origen }}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.etapa.id_for_label }}" class="form-label small fw-semibold">{{ form.etapa.label }}</label>
+          {{ form.etapa }}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.valor_estimado.id_for_label }}" class="form-label small fw-semibold">{{ form.valor_estimado.label }}</label>
+          {{ form.valor_estimado }}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.fecha_proximo_seguimiento.id_for_label }}" class="form-label small fw-semibold">{{ form.fecha_proximo_seguimiento.label }}</label>
+          {{ form.fecha_proximo_seguimiento }}
+        </div>
+        {% if form.vendedor %}
+          <div class="col-md-6">
+            <label for="{{ form.vendedor.id_for_label }}" class="form-label small fw-semibold">{{ form.vendedor.label }}</label>
+            {{ form.vendedor }}
+          </div>
+        {% endif %}
+        <div class="col-12">
+          <label for="{{ form.medidas_o_detalle.id_for_label }}" class="form-label small fw-semibold">{{ form.medidas_o_detalle.label }}</label>
+          {{ form.medidas_o_detalle }}
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{% url 'crm_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+        <button type="submit" class="btn btn-primario rounded-pill px-4">
+          <i class="bi bi-check2-circle me-1"></i>Guardar Prospecto
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

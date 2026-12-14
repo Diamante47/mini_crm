@@ -1,0 +1,439 @@
+{% extends 'crm/base_crm.html' %}
+{% load static humanize %}
+
+{% block title %}Dashboard Comercial{% endblock %}
+
+{% block content %}
+  <!-- Encabezado -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Dashboard Comercial</h1>
+      <p class="text-secondary small mb-0">
+        {% if es_admin %}
+          Vista global de todos los prospectos y vendedores · Ordenados por urgencia de seguimiento.
+        {% else %}
+          Tus prospectos asignados y solicitudes nuevas sin asignar · Ordenados por urgencia.
+        {% endif %}
+      </p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Modo de vista">
+        <a href="{{ url_vista_lista }}"
+           class="btn {% if vista == 'lista' %}btn-primario{% else %}btn-outline-secondary bg-white{% endif %}">
+          <i class="bi bi-list-ul me-1"></i>Lista
+        </a>
+        <a href="{{ url_vista_kanban }}"
+           class="btn {% if vista == 'kanban' %}btn-primario{% else %}btn-outline-secondary bg-white{% endif %}">
+          <i class="bi bi-kanban me-1"></i>Kanban
+        </a>
+      </div>
+      <a href="{{ url_exportar_csv }}" class="btn btn-outline-success btn-sm bg-white rounded-pill px-3">
+        <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar Excel
+      </a>
+      <a href="{% url 'crm_prospecto_crear' %}" class="btn btn-acento btn-sm rounded-pill px-3">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo Prospecto
+      </a>
+    </div>
+  </div>
+
+  <!-- Tarjetas KPI -->
+  <section class="row g-3 mb-4" aria-label="Indicadores comerciales">
+    <div class="col-6 col-xl-3">
+      <a href="{{ url_kpi_nuevos }}" class="kpi-card {% if urgencia == 'nuevos' %}kpi-active{% endif %}">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="small text-secondary fw-medium">Prospectos nuevos</div>
+            <div class="fs-2 fw-bold text-primary mt-1">{{ kpi_nuevos }}</div>
+            <div class="small text-muted">En primera etapa</div>
+          </div>
+          <span class="kpi-icon bg-primary-subtle text-primary">
+            <i class="bi bi-stars"></i>
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <a href="{{ url_kpi_hoy }}" class="kpi-card {% if urgencia == 'hoy' %}kpi-active{% endif %}">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="small text-secondary fw-medium">Seguimientos para hoy</div>
+            <div class="fs-2 fw-bold text-warning-emphasis mt-1">{{ kpi_hoy }}</div>
+            <div class="small text-muted">{{ hoy|date:"d/m/Y" }}</div>
+          </div>
+          <span class="kpi-icon bg-warning-subtle text-warning-emphasis">
+            <i class="bi bi-calendar-check"></i>
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <a href="{{ url_kpi_vencidos }}" class="kpi-card {% if urgencia == 'vencidos' %}kpi-active{% endif %}">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="small text-secondary fw-medium">Seguimientos vencidos</div>
+            <div class="fs-2 fw-bold text-danger mt-1">{{ kpi_vencidos }}</div>
+            <div class="small text-muted">Requieren atención inmediata</div>
+          </div>
+          <span class="kpi-icon bg-danger-subtle text-danger">
+            <i class="bi bi-exclamation-octagon"></i>
+          </span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <a href="{{ url_kpi_sin_urgencia }}" class="kpi-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="small text-secondary fw-medium">Monto en negociación</div>
+            <div class="fs-3 fw-bold text-success mt-1">${{ kpi_monto_negociacion|floatformat:2|intcomma }}</div>
+            <div class="small text-muted">Pipeline abierto (USD)</div>
+          </div>
+          <span class="kpi-icon bg-success-subtle text-success">
+            <i class="bi bi-currency-dollar"></i>
+          </span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Barra de filtros y búsqueda -->
+  <section class="crm-panel p-3 p-md-4 mb-4">
+    <form method="get" action="{% url 'crm_dashboard' %}" id="form-filtros-dashboard" class="row g-2 align-items-end mb-3">
+      {% if etapa_seleccionada %}
+        <input type="hidden" name="etapa" value="{{ etapa_seleccionada }}">
+      {% endif %}
+      {% if urgencia %}
+        <input type="hidden" name="urgencia" value="{{ urgencia }}">
+      {% endif %}
+      {% if vista == 'kanban' %}
+        <input type="hidden" name="vista" value="kanban">
+      {% endif %}
+
+      <div class="col-12 col-lg-4">
+        <label for="filtro-q" class="form-label small text-secondary fw-medium mb-1">Buscar</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-secondary"></i></span>
+          <input type="search"
+                 id="filtro-q"
+                 name="q"
+                 value="{{ busqueda }}"
+                 class="form-control border-start-0"
+                 placeholder="Nombre, teléfono, ciudad o servicio...">
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="filtro-fecha-desde" class="form-label small text-secondary fw-medium mb-1">Desde</label>
+        <input type="date"
+               id="filtro-fecha-desde"
+               name="fecha_desde"
+               value="{{ fecha_desde }}"
+               class="form-control">
+      </div>
+
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="filtro-fecha-hasta" class="form-label small text-secondary fw-medium mb-1">Hasta</label>
+        <input type="date"
+               id="filtro-fecha-hasta"
+               name="fecha_hasta"
+               value="{{ fecha_hasta }}"
+               class="form-control">
+      </div>
+
+      <div class="col-12 col-md-3 col-lg-2">
+        <label for="filtro-orden" class="form-label small text-secondary fw-medium mb-1">Ordenar por</label>
+        <select id="filtro-orden" name="orden" class="form-select" onchange="this.form.submit()">
+          {% for clave, etiqueta in opciones_orden %}
+            <option value="{{ clave }}" {% if orden == clave %}selected{% endif %}>{{ etiqueta }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-md-3 col-lg-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primario flex-grow-1">Filtrar</button>
+        {% if hay_filtros_activos %}
+          <a href="{{ url_limpiar_filtros }}" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center" title="Limpiar filtros">
+            Limpiar filtros
+          </a>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Chips rápidos de fechas -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 pb-3 border-bottom">
+      <span class="small text-secondary fw-medium me-1"><i class="bi bi-calendar-range me-1"></i>Registro:</span>
+      <a href="{{ url_fecha_todos }}" class="etapa-chip {% if rango_fechas_activo == 'todos' %}active{% endif %}">
+        Todos
+      </a>
+      <a href="{{ url_fecha_hoy }}" class="etapa-chip {% if rango_fechas_activo == 'hoy' %}active{% endif %}">
+        Hoy
+      </a>
+      <a href="{{ url_fecha_7d }}" class="etapa-chip {% if rango_fechas_activo == '7d' %}active{% endif %}">
+        Últimos 7 días
+      </a>
+      <a href="{{ url_fecha_mes }}" class="etapa-chip {% if rango_fechas_activo == 'mes' %}active{% endif %}">
+        Este mes
+      </a>
+    </div>
+
+    <!-- Chips de etapas -->
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_todas_etapas }}"
+         class="etapa-chip {% if not etapa_seleccionada and not urgencia %}active{% endif %}">
+        <span>Todas las etapas</span>
+        <span class="badge rounded-pill {% if not etapa_seleccionada and not urgencia %}bg-light text-dark{% else %}bg-secondary-subtle text-dark{% endif %}">
+          {{ total_visible }}
+        </span>
+      </a>
+      {% for etapa in etapas %}
+        <a href="{{ etapa.url_filtro }}"
+           class="etapa-chip {% if etapa_seleccionada == etapa.id %}active{% endif %}">
+          <span class="etapa-dot" style="background-color: {{ etapa.color_badge }};"></span>
+          <span>{{ etapa.nombre }}</span>
+          <span class="badge rounded-pill {% if etapa_seleccionada == etapa.id %}bg-light text-dark{% else %}bg-secondary-subtle text-dark{% endif %}">
+            {{ etapa.total_prospectos }}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Listado de prospectos (Lista o Kanban) -->
+  {% if vista == 'kanban' %}
+    <form id="kanban-csrf-form" class="d-none">{% csrf_token %}</form>
+    <section class="kanban-board" id="kanban-board" aria-label="Tablero Kanban comercial">
+      {% for col in kanban_columnas %}
+        <div class="kanban-column" data-etapa-id="{{ col.etapa.id }}">
+          <div class="kanban-column-header" style="border-top-color: {{ col.etapa.color_badge }};">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <div class="d-flex align-items-center gap-2 fw-bold small text-uppercase">
+                <span class="etapa-dot" style="background-color: {{ col.etapa.color_badge }};"></span>
+                <span>{{ col.etapa.nombre }}</span>
+              </div>
+              <span class="badge rounded-pill bg-secondary-subtle text-dark js-kanban-count">{{ col.total }}</span>
+            </div>
+            <div class="small text-secondary fw-semibold js-kanban-monto">
+              ${{ col.monto_total|floatformat:2|intcomma }}
+            </div>
+          </div>
+
+          <div class="kanban-cards">
+            {% for p in col.prospectos %}
+              <article class="kanban-card"
+                       draggable="true"
+                       data-prospecto-id="{{ p.pk }}"
+                       data-valor="{{ p.valor_estimado|stringformat:'.2f' }}"
+                       data-mover-url="{% url 'crm_prospecto_mover_etapa' p.pk %}">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <a href="{% url 'crm_prospecto_detalle' p.pk %}" class="fw-bold text-dark text-decoration-none small">
+                    {{ p.nombre }}
+                  </a>
+                  <span class="fw-bold text-primario small text-nowrap">
+                    ${{ p.valor_estimado|floatformat:2|intcomma }}
+                  </span>
+                </div>
+
+                <div class="small text-secondary mb-2">{{ p.servicio_interes }}</div>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                  <div>
+                    {% if p.estado_seguimiento == 'vencido' %}
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                        <i class="bi bi-exclamation-circle me-1"></i>Vencido
+                      </span>
+                    {% elif p.estado_seguimiento == 'hoy' %}
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                        <i class="bi bi-clock me-1"></i>Hoy
+                      </span>
+                    {% elif p.estado_seguimiento == 'proximo' %}
+                      <span class="badge bg-light text-dark border">
+                        {{ p.fecha_proximo_seguimiento|date:"d/m/Y" }}
+                      </span>
+                    {% elif p.estado_seguimiento == 'cerrado' %}
+                      <span class="small text-muted">Cerrado</span>
+                    {% else %}
+                      <span class="small text-muted">Sin fecha</span>
+                    {% endif %}
+                  </div>
+                  <a href="{{ p.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm py-0 px-2" title="Abrir WhatsApp">
+                    <i class="bi bi-whatsapp"></i>
+                  </a>
+                </div>
+
+                <div>
+                  <select class="form-select form-select-sm js-kanban-select-etapa" aria-label="Mover {{ p.nombre }} de etapa">
+                    {% for et in etapas %}
+                      <option value="{{ et.id }}" {% if et.id == p.etapa_id %}selected{% endif %}>
+                        {{ et.nombre }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </article>
+            {% endfor %}
+            <div class="text-center text-muted small py-3 js-kanban-empty {% if col.prospectos %}d-none{% endif %}">
+              Sin prospectos en esta etapa
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+  {% elif prospectos %}
+    <!-- Vista de tabla (escritorio) -->
+    <div class="crm-panel overflow-hidden d-none d-lg-block">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr class="small text-uppercase text-secondary">
+              <th class="ps-4">Prospecto</th>
+              <th>Servicio / Ciudad</th>
+              <th>Etapa</th>
+              <th>Seguimiento</th>
+              <th class="text-end">Valor Est.</th>
+              <th>Vendedor</th>
+              <th class="text-end pe-4">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in prospectos %}
+              <tr>
+                <td class="ps-4">
+                  <a href="{% url 'crm_prospecto_detalle' p.pk %}" class="fw-semibold text-dark text-decoration-none d-block">
+                    {{ p.nombre }}
+                  </a>
+                  <span class="small text-secondary">
+                    <i class="bi bi-telephone me-1"></i>{{ p.telefono }} · <span class="text-muted">{{ p.origen }}</span>
+                  </span>
+                </td>
+                <td>
+                  <div class="fw-medium">{{ p.servicio_interes }}</div>
+                  <div class="small text-secondary">{{ p.ciudad|default:"—" }}</div>
+                </td>
+                <td>
+                  <span class="badge-etapa" style="background-color: {{ p.etapa.color_badge }};">
+                    {{ p.etapa.nombre }}
+                  </span>
+                </td>
+                <td>
+                  {% if p.estado_seguimiento == 'vencido' %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                      <i class="bi bi-exclamation-circle me-1"></i>Vencido · {{ p.fecha_proximo_seguimiento|date:"d/m/Y" }}
+                    </span>
+                  {% elif p.estado_seguimiento == 'hoy' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                      <i class="bi bi-clock me-1"></i>Hoy · {{ p.fecha_proximo_seguimiento|date:"d/m/Y" }}
+                    </span>
+                  {% elif p.estado_seguimiento == 'proximo' %}
+                    <span class="badge bg-light text-dark border">
+                      <i class="bi bi-calendar3 me-1"></i>{{ p.fecha_proximo_seguimiento|date:"d/m/Y" }}
+                    </span>
+                  {% elif p.estado_seguimiento == 'cerrado' %}
+                    <span class="small text-muted">Cerrado</span>
+                  {% else %}
+                    <span class="small text-muted">Sin agendar</span>
+                  {% endif %}
+                </td>
+                <td class="text-end fw-semibold">
+                  ${{ p.valor_estimado|floatformat:2|intcomma }}
+                </td>
+                <td>
+                  {% if p.vendedor %}
+                    <span class="small fw-medium">{{ p.vendedor.username }}</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary">Sin asignar</span>
+                  {% endif %}
+                </td>
+                <td class="text-end pe-4">
+                  <div class="d-inline-flex gap-1">
+                    <a href="{{ p.whatsapp_url }}"
+                       target="_blank"
+                       rel="noopener"
+                       class="btn btn-whatsapp btn-sm"
+                       title="Abrir WhatsApp con mensaje prellenado">
+                      <i class="bi bi-whatsapp"></i>
+                    </a>
+                    <a href="{% url 'crm_prospecto_cotizar' p.pk %}"
+                       class="btn btn-outline-secondary btn-sm"
+                       title="Crear cotización">
+                      <i class="bi bi-file-earmark-plus"></i>
+                    </a>
+                    <a href="{% url 'crm_prospecto_detalle' p.pk %}"
+                       class="btn btn-primario btn-sm">
+                      Ficha
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Vista de tarjetas (móvil y tablet) -->
+    <div class="d-lg-none d-grid gap-3">
+      {% for p in prospectos %}
+        <article class="crm-panel p-3">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <a href="{% url 'crm_prospecto_detalle' p.pk %}" class="fw-bold text-dark text-decoration-none fs-6">
+                {{ p.nombre }}
+              </a>
+              <div class="small text-secondary">{{ p.telefono }} · {{ p.ciudad|default:"—" }}</div>
+            </div>
+            <span class="badge-etapa" style="background-color: {{ p.etapa.color_badge }};">
+              {{ p.etapa.nombre }}
+            </span>
+          </div>
+
+          <div class="small mb-2">
+            <strong>{{ p.servicio_interes }}</strong>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              {% if p.estado_seguimiento == 'vencido' %}
+                <span class="badge bg-danger-subtle text-danger">Vencido: {{ p.fecha_proximo_seguimiento|date:"d/m/Y" }}</span>
+              {% elif p.estado_seguimiento == 'hoy' %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">Seguimiento hoy</span>
+              {% elif p.estado_seguimiento == 'proximo' %}
+                <span class="badge bg-light text-dark border">{{ p.fecha_proximo_seguimiento|date:"d/m/Y" }}</span>
+              {% else %}
+                <span class="small text-muted">Sin fecha</span>
+              {% endif %}
+            </div>
+            <div class="fw-bold text-primario">${{ p.valor_estimado|floatformat:2|intcomma }} USD</div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="{{ p.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm flex-fill">
+              <i class="bi bi-whatsapp me-1"></i>WhatsApp
+            </a>
+            <a href="{% url 'crm_prospecto_detalle' p.pk %}" class="btn btn-primario btn-sm flex-fill">
+              Ver ficha
+            </a>
+            <a href="{% url 'crm_prospecto_cotizar' p.pk %}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-file-earmark-plus"></i>
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="crm-panel p-5 text-center">
+      <i class="bi bi-inbox fs-1 text-secondary"></i>
+      <h2 class="h5 fw-bold mt-2">No se encontraron prospectos</h2>
+      <p class="small text-secondary mb-3">Prueba quitando los filtros actuales o registra un nuevo prospecto.</p>
+      <a href="{{ url_limpiar_filtros }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Ver todos</a>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {% if vista == 'kanban' %}
+    <script src="{% static 'crm/js/kanban.js' %}"></script>
+  {% endif %}
+{% endblock %}

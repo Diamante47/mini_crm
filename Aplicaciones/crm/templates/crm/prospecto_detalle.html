@@ -1,0 +1,267 @@
+{% extends 'crm/base_crm.html' %}
+{% load humanize %}
+
+{% block title %}{{ prospecto.nombre }}{% endblock %}
+
+{% block content %}
+  <div class="mb-3">
+    <a href="{% url 'crm_dashboard' %}" class="text-decoration-none small text-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Volver al listado de prospectos
+    </a>
+  </div>
+
+  <!-- Encabezado del prospecto -->
+  <section class="crm-panel p-4 mb-4">
+    <div class="row g-3 align-items-center justify-content-between">
+      <div class="col-lg-7">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="badge-etapa" style="background-color: {{ prospecto.etapa.color_badge }};">
+            {{ prospecto.etapa.nombre }}
+          </span>
+          <span class="badge bg-light text-dark border">{{ prospecto.origen }}</span>
+          {% if prospecto.estado_seguimiento == 'vencido' %}
+            <span class="badge bg-danger-subtle text-danger">Seguimiento vencido</span>
+          {% elif prospecto.estado_seguimiento == 'hoy' %}
+            <span class="badge bg-warning-subtle text-warning-emphasis">Seguimiento hoy</span>
+          {% endif %}
+        </div>
+        <h1 class="h3 fw-bold mb-1">{{ prospecto.nombre }}</h1>
+        <p class="text-secondary mb-2">{{ prospecto.servicio_interes }}</p>
+        <div class="d-flex flex-wrap gap-3 small text-secondary">
+          <span><i class="bi bi-telephone me-1"></i>{{ prospecto.telefono }}</span>
+          {% if prospecto.correo %}
+            <span><i class="bi bi-envelope me-1"></i>{{ prospecto.correo }}</span>
+          {% endif %}
+          {% if prospecto.ciudad %}
+            <span><i class="bi bi-geo-alt me-1"></i>{{ prospecto.ciudad }}</span>
+          {% endif %}
+          <span>
+            <i class="bi bi-person-badge me-1"></i>
+            {% if prospecto.vendedor %}
+              Vendedor: <strong>{{ prospecto.vendedor.username }}</strong>
+            {% else %}
+              <strong>Sin vendedor asignado</strong>
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="col-lg-5 text-lg-end">
+        <div class="mb-2">
+          <span class="small text-secondary d-block">Valor estimado</span>
+          <span class="fs-3 fw-bold text-primario">${{ prospecto.valor_estimado|floatformat:2|intcomma }} USD</span>
+        </div>
+        <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+          <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp rounded-pill px-3">
+            <i class="bi bi-whatsapp me-1"></i>WhatsApp
+          </a>
+          <a href="{% url 'crm_prospecto_cotizar' prospecto.pk %}" class="btn btn-acento rounded-pill px-3">
+            <i class="bi bi-file-earmark-plus me-1"></i>Nueva Cotización
+          </a>
+          {% if not prospecto.vendedor and not es_admin %}
+            <form method="post" class="m-0">
+              {% csrf_token %}
+              <input type="hidden" name="accion" value="tomar_prospecto">
+              <button type="submit" class="btn btn-outline-dark rounded-pill px-3">
+                <i class="bi bi-hand-index me-1"></i>Tomar prospecto
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <!-- Columna izquierda: Seguimiento rápido + Detalles + Cotizaciones -->
+    <div class="col-lg-5 d-flex flex-column gap-4">
+      <!-- Actualización rápida -->
+      <section class="crm-panel p-4">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">
+          <i class="bi bi-sliders me-1"></i>Gestión Rápida
+        </h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="actualizar_seguimiento">
+
+          <div class="mb-3">
+            <label for="{{ seguimiento_form.etapa.id_for_label }}" class="form-label small fw-semibold">Etapa actual</label>
+            {{ seguimiento_form.etapa }}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ seguimiento_form.fecha_proximo_seguimiento.id_for_label }}" class="form-label small fw-semibold">
+              Fecha de próximo seguimiento
+            </label>
+            {{ seguimiento_form.fecha_proximo_seguimiento }}
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ seguimiento_form.valor_estimado.id_for_label }}" class="form-label small fw-semibold">
+              Valor estimado (USD)
+            </label>
+            {{ seguimiento_form.valor_estimado }}
+          </div>
+
+          {% if seguimiento_form.vendedor %}
+            <div class="mb-3">
+              <label for="{{ seguimiento_form.vendedor.id_for_label }}" class="form-label small fw-semibold">
+                Vendedor asignado
+              </label>
+              {{ seguimiento_form.vendedor }}
+            </div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primario w-100 rounded-pill">
+            <i class="bi bi-check2 me-1"></i>Guardar Cambios
+          </button>
+        </form>
+      </section>
+
+      <!-- Detalle / Medidas -->
+      <section class="crm-panel p-4">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-2">
+          <i class="bi bi-rulers me-1"></i>Medidas y Detalle del Proyecto
+        </h2>
+        <p class="small mb-2" style="white-space: pre-line;">
+          {{ prospecto.medidas_o_detalle|default:"Sin detalles registrados todavía." }}
+        </p>
+        <div class="small text-muted border-top pt-2 mt-2">
+          Creado el {{ prospecto.creado_en|date:"d/m/Y H:i" }}
+        </div>
+      </section>
+
+      <!-- Cotizaciones del prospecto -->
+      <section class="crm-panel p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold text-uppercase text-secondary mb-0">
+            <i class="bi bi-file-earmark-text me-1"></i>Cotizaciones ({{ cotizaciones|length }})
+          </h2>
+          <a href="{% url 'crm_prospecto_cotizar' prospecto.pk %}" class="btn btn-outline-primary btn-sm rounded-pill">
+            + Crear
+          </a>
+        </div>
+
+        {% if cotizaciones %}
+          <div class="d-grid gap-2">
+            {% for cot in cotizaciones %}
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-primario">{{ cot.numero_correlativo }}</span>
+                    <span class="badge rounded-pill {{ cot.estado_badge_clase }}">
+                      {{ cot.get_estado_display }}
+                    </span>
+                  </div>
+                  <span class="fw-bold">${{ cot.total|floatformat:2|intcomma }} USD</span>
+                </div>
+                <div class="small text-secondary mb-2">
+                  Emitida: {{ cot.fecha|date:"d/m/Y" }} · Validez: {{ cot.validez_dias }} días ·
+                  Anticipo ({{ cot.porcentaje_anticipo|floatformat:0 }}%): <strong>${{ cot.monto_anticipo|floatformat:2|intcomma }}</strong>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <a href="{% url 'crm_cotizacion_imprimir' cot.pk %}" class="btn btn-primario btn-sm rounded-pill px-3">
+                    <i class="bi bi-printer me-1"></i>Ver / Imprimir PDF
+                  </a>
+                  <a href="{% url 'crm_cotizacion_duplicar' cot.pk %}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                    <i class="bi bi-copy me-1"></i>Duplicar
+                  </a>
+                  <a href="{% url 'proforma_publica' cot.token_publico %}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Enlace público
+                  </a>
+                  {% if cot.estado != 'APROBADA' %}
+                    <form method="post" action="{% url 'crm_cotizacion_estado' cot.pk %}" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="estado" value="APROBADA">
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-success btn-sm rounded-pill px-3">
+                        <i class="bi bi-check2-circle me-1"></i>Marcar Aprobada
+                      </button>
+                    </form>
+                  {% endif %}
+                  {% if cot.estado != 'RECHAZADA' %}
+                    <form method="post" action="{% url 'crm_cotizacion_estado' cot.pk %}" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="estado" value="RECHAZADA">
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                        <i class="bi bi-x-circle me-1"></i>Marcar Rechazada
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-secondary mb-0">
+            Aún no se han generado proformas para este prospecto.
+          </p>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- Columna derecha: Nueva actividad + Timeline -->
+    <div class="col-lg-7 d-flex flex-column gap-4">
+      <!-- Registrar actividad -->
+      <section class="crm-panel p-4">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-3">
+          <i class="bi bi-journal-plus me-1"></i>Registrar Actividad de Seguimiento
+        </h2>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="registrar_actividad">
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="{{ actividad_form.tipo.id_for_label }}" class="form-label small fw-semibold">Tipo</label>
+              {{ actividad_form.tipo }}
+            </div>
+            <div class="col-md-8">
+              <label for="{{ actividad_form.descripcion.id_for_label }}" class="form-label small fw-semibold">Detalle</label>
+              {{ actividad_form.descripcion }}
+              {% if actividad_form.descripcion.errors %}
+                <div class="text-danger small mt-1">{{ actividad_form.descripcion.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="text-end mt-3">
+            <button type="submit" class="btn btn-acento rounded-pill px-4">
+              <i class="bi bi-plus-circle me-1"></i>Agregar al Historial
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Timeline cronológico -->
+      <section class="crm-panel p-4 flex-grow-1">
+        <h2 class="h6 fw-bold text-uppercase text-secondary mb-4">
+          <i class="bi bi-clock-history me-1"></i>Historial de Seguimiento ({{ actividades|length }})
+        </h2>
+
+        {% if actividades %}
+          <div class="timeline-list">
+            {% for act in actividades %}
+              <div class="timeline-item">
+                <span class="timeline-marker"></span>
+                <div class="bg-light border rounded-3 p-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                    <span class="badge bg-white text-dark border fw-semibold">{{ act.tipo }}</span>
+                    <span class="small text-muted">
+                      {{ act.creado_en|date:"d/m/Y H:i" }}
+                      {% if act.usuario %}· {{ act.usuario.username }}{% endif %}
+                    </span>
+                  </div>
+                  <p class="small mb-0 text-dark" style="white-space: pre-line;">{{ act.descripcion }}</p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-secondary mb-0">Sin actividades registradas todavía.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endblock %}

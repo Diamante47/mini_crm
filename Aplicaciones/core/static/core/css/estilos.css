@@ -1,0 +1,302 @@
+/* Estilos modulares para Landing Pública y Acceso - Mini-CRM Comercial */
+:root {
+  --color-primario: #1E3A5F;
+  --color-acento: #D97706;
+  --color-fondo: #F8FAFC;
+  --color-superficie: #FFFFFF;
+  --color-texto: #0F172A;
+  --color-texto-suave: #475569;
+  --color-borde: #E2E8F0;
+  --color-whatsapp: #25D366;
+  --color-whatsapp-hover: #1EBE5D;
+  --radio-tarjeta: 1rem;
+  --sombra-suave: 0 10px 30px rgba(15, 23, 42, 0.08);
+  --sombra-media: 0 16px 40px rgba(15, 23, 42, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  line-height: 1.6;
+}
+
+.bg-primario {
+  background-color: var(--color-primario) !important;
+}
+
+.text-primario {
+  color: var(--color-primario) !important;
+}
+
+.text-acento {
+  color: var(--color-acento) !important;
+}
+
+.btn-primario {
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #FFFFFF;
+  font-weight: 600;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primario:hover,
+.btn-primario:focus {
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #FFFFFF;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+}
+
+.btn-acento {
+  background-color: var(--color-acento);
+  border-color: var(--color-acento);
+  color: #FFFFFF;
+  font-weight: 600;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-acento:hover,
+.btn-acento:focus {
+  background-color: var(--color-acento);
+  border-color: var(--color-acento);
+  color: #FFFFFF;
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+}
+
+.btn-whatsapp {
+  background-color: var(--color-whatsapp);
+  border-color: var(--color-whatsapp);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.btn-whatsapp:hover,
+.btn-whatsapp:focus {
+  background-color: var(--color-whatsapp-hover);
+  border-color: var(--color-whatsapp-hover);
+  color: #FFFFFF;
+}
+
+/* Navbar */
+.landing-navbar {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.brand-monogram {
+  width: 42px;
+  height: 42px;
+  border-radius: 0.75rem;
+  background-color: var(--color-primario);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.brand-logo-img {
+  max-height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* Hero */
+.hero-section {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(255, 255, 255, 0.12), transparent 45%),
+    linear-gradient(135deg, var(--color-primario) 0%, #0F172A 100%);
+  color: #FFFFFF;
+  padding: 5rem 0 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-acento);
+  display: inline-block;
+}
+
+.hero-card {
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radio-tarjeta);
+  backdrop-filter: blur(8px);
+}
+
+.hero-stat-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.95rem 0;
+}
+
+.hero-stat-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* Secciones */
+.section-spacer {
+  padding: 4.5rem 0;
+}
+
+.section-eyebrow {
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--color-acento);
+}
+
+.service-card {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  padding: 1.65rem;
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-suave);
+  border-color: var(--color-acento);
+}
+
+.service-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.85rem;
+  background-color: rgba(30, 58, 95, 0.08);
+  color: var(--color-primario);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--color-acento);
+  color: #FFFFFF;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.form-wrapper-card {
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 1.25rem;
+  box-shadow: var(--sombra-media);
+}
+
+.confirmation-box {
+  background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%);
+  border: 1px solid #BBF7D0;
+  border-radius: 1rem;
+}
+
+.campo-trampa-wrapper {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Botón flotante de WhatsApp */
+.whatsapp-float {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1040;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background-color: var(--color-whatsapp);
+  color: #FFFFFF;
+  text-decoration: none;
+  padding: 0.78rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 12px 28px rgba(37, 211, 102, 0.36);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.whatsapp-float:hover {
+  background-color: var(--color-whatsapp-hover);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+}
+
+/* Login */
+.login-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(217, 119, 6, 0.14), transparent 38%),
+    linear-gradient(145deg, var(--color-primario) 0%, #0F172A 100%);
+}
+
+.login-card {
+  background-color: #FFFFFF;
+  border-radius: 1.25rem;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 767.98px) {
+  .hero-section {
+    padding: 3.5rem 0 3rem;
+  }
+
+  .section-spacer {
+    padding: 3rem 0;
+  }
+
+  .whatsapp-float span {
+    display: none;
+  }
+
+  .whatsapp-float {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    justify-content: center;
+  }
+}

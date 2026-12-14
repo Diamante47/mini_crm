@@ -1,0 +1,455 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es-ec">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ empresa.nombre_comercial }} | {{ empresa.ciudad }}</title>
+  <meta name="description" content="{{ empresa.descripcion_corta|default:empresa.eslogan }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/estilos.css' %}">
+  <style>
+    :root {
+      --color-primario: {{ empresa.color_primario|default:"#1E3A5F" }};
+      --color-acento: {{ empresa.color_acento|default:"#D97706" }};
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de navegación -->
+  <nav class="navbar navbar-expand-lg sticky-top landing-navbar py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{% url 'landing' %}">
+        {% if empresa.logo %}
+          <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre_comercial }}" class="brand-logo-img">
+        {% else %}
+          <span class="brand-monogram">{{ empresa.iniciales }}</span>
+        {% endif %}
+        <span class="fw-bold text-primario lh-sm" style="max-width: 260px; white-space: normal; font-size: 0.98rem;">
+          {{ empresa.nombre_comercial }}
+        </span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navLanding" aria-controls="navLanding" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navLanding">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2 my-3 my-lg-0">
+          <li class="nav-item">
+            <a class="nav-link fw-medium text-dark" href="#servicios">Servicios</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-medium text-dark" href="#proceso">Cómo trabajamos</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-medium text-dark" href="#contacto">Contacto</a>
+          </li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-acento btn-sm px-3 py-2 rounded-pill" href="#cotizar">
+              <i class="bi bi-calculator me-1"></i>Solicitar Cotización
+            </a>
+          </li>
+          {% if empresa.mostrar_boton_crm_header %}
+            <li class="nav-item">
+              {% if user.is_authenticated %}
+                <a class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-pill" href="{% url 'crm_dashboard' %}">
+                  <i class="bi bi-speedometer2 me-1"></i>Ir al CRM
+                </a>
+              {% else %}
+                <a class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-pill" href="{% url 'login' %}">
+                  <i class="bi bi-lock me-1"></i>Acceso CRM
+                </a>
+              {% endif %}
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero comercial -->
+  <header class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+          <div class="hero-badge mb-3">
+            <span class="hero-badge-dot"></span>
+            <span>Atención en {{ empresa.ciudad }} y alrededores</span>
+          </div>
+          <h1 class="display-5 fw-bold mb-3">
+            {{ empresa.eslogan|default:empresa.nombre_comercial }}
+          </h1>
+          <p class="lead opacity-90 mb-4" style="max-width: 600px;">
+            {{ empresa.descripcion_corta }}
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#cotizar" class="btn btn-acento btn-lg px-4 rounded-pill">
+              <i class="bi bi-clipboard2-check me-2"></i>Solicitar Cotización Gratis
+            </a>
+            <a href="{{ whatsapp_general_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg px-4 rounded-pill">
+              <i class="bi bi-whatsapp me-2"></i>Cotizar por WhatsApp
+            </a>
+          </div>
+          <div class="d-flex flex-wrap gap-4 mt-4 pt-2 small text-white-50">
+            <span><i class="bi bi-check-circle-fill text-acento me-1"></i>Visita técnica de medición</span>
+            <span><i class="bi bi-check-circle-fill text-acento me-1"></i>Proforma detallada en USD</span>
+            <span><i class="bi bi-check-circle-fill text-acento me-1"></i>Instalación profesional</span>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="hero-card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="fw-semibold text-uppercase small" style="letter-spacing: 0.06em;">Atención Comercial Directa</span>
+              <span class="badge bg-light text-dark rounded-pill">{{ empresa.ciudad }}</span>
+            </div>
+            <div class="hero-stat-item d-flex align-items-start gap-3">
+              <i class="bi bi-rulers fs-4 text-acento"></i>
+              <div>
+                <div class="fw-semibold">Medición precisa en sitio</div>
+                <div class="small text-white-50">Visitamos tu hogar, local u obra para levantar medidas exactas.</div>
+              </div>
+            </div>
+            <div class="hero-stat-item d-flex align-items-start gap-3">
+              <i class="bi bi-file-earmark-text fs-4 text-acento"></i>
+              <div>
+                <div class="fw-semibold">Proforma clara y sin sorpresas</div>
+                <div class="small text-white-50">Detalle transparente de materiales, cantidades, plazos y anticipo.</div>
+              </div>
+            </div>
+            <div class="hero-stat-item d-flex align-items-start gap-3">
+              <i class="bi bi-shield-check fs-4 text-acento"></i>
+              <div>
+                <div class="fw-semibold">Acabados duraderos garantizados</div>
+                <div class="small text-white-50">Materiales seleccionados y seguimiento comercial de inicio a fin.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Servicios -->
+  <section id="servicios" class="section-spacer">
+    <div class="container">
+      <div class="row justify-content-between align-items-end mb-4">
+        <div class="col-lg-7">
+          <span class="section-eyebrow">Nuestros servicios</span>
+          <h2 class="fw-bold mt-1 mb-2">Soluciones diseñadas a la medida de tu espacio</h2>
+          <p class="text-secondary mb-0">
+            Fabricación, suministro e instalación con asesoría técnica en {{ empresa.ciudad }}.
+          </p>
+        </div>
+        <div class="col-lg-auto mt-3 mt-lg-0">
+          <a href="#cotizar" class="btn btn-outline-dark rounded-pill px-4">
+            Pedir presupuesto <i class="bi bi-arrow-down-short"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {% for servicio in servicios %}
+          <div class="col-md-6 col-lg-4">
+            <article class="service-card d-flex flex-column">
+              <div class="service-icon-box mb-3">
+                <i class="bi bi-layers-half"></i>
+              </div>
+              <h3 class="h5 fw-bold mb-2">{{ servicio }}</h3>
+              <p class="text-secondary small flex-grow-1 mb-3">
+                Diseño personalizado, materiales de alta resistencia e instalación profesional en {{ empresa.ciudad }}.
+              </p>
+              <a href="#cotizar"
+                 class="text-decoration-none fw-semibold small text-primario js-select-service"
+                 data-service="{{ servicio }}">
+                Cotizar este servicio <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </article>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-light border">
+              Configura tus servicios destacados desde el panel de administración.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Proceso de trabajo -->
+  <section id="proceso" class="section-spacer bg-white border-top border-bottom">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-eyebrow">Proceso transparente</span>
+        <h2 class="fw-bold mt-1">De tu idea a la instalación en 3 pasos</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="d-flex gap-3 align-items-start">
+            <span class="step-number">1</span>
+            <div>
+              <h3 class="h5 fw-bold">Envías tu solicitud</h3>
+              <p class="text-secondary small mb-0">
+                Completa el formulario con el servicio que buscas y medidas referenciales o escríbenos directo por WhatsApp.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-3 align-items-start">
+            <span class="step-number">2</span>
+            <div>
+              <h3 class="h5 fw-bold">Visita de medición y proforma</h3>
+              <p class="text-secondary small mb-0">
+                Coordinamos una visita técnica y te entregamos una cotización formal con desglose en dólares (USD).
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="d-flex gap-3 align-items-start">
+            <span class="step-number">3</span>
+            <div>
+              <h3 class="h5 fw-bold">Fabricación e instalación</h3>
+              <p class="text-secondary small mb-0">
+                Con el anticipo acordado iniciamos producción e instalamos en la fecha pactada con garantía escrita.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulario de captación -->
+  <section id="cotizar" class="section-spacer">
+    <div class="container">
+      <div class="row g-4 g-lg-5 align-items-start">
+        <div class="col-lg-5">
+          <span class="section-eyebrow">Cotización rápida</span>
+          <h2 class="fw-bold mt-1 mb-3">Solicitar Cotización o Visita de Medición</h2>
+          <p class="text-secondary mb-4">
+            Déjanos los datos de tu proyecto y nuestro equipo comercial en {{ empresa.ciudad }} te contactará a la brevedad.
+          </p>
+
+          <div class="bg-white border rounded-4 p-4 mb-3">
+            <h3 class="h6 fw-bold text-primario mb-3">Canales directos</h3>
+            <ul class="list-unstyled mb-0 d-grid gap-3 small">
+              <li class="d-flex align-items-center gap-2">
+                <i class="bi bi-whatsapp text-success fs-5"></i>
+                <span><strong>WhatsApp:</strong> {{ empresa.telefono_legible }}</span>
+              </li>
+              {% if empresa.correo %}
+                <li class="d-flex align-items-center gap-2">
+                  <i class="bi bi-envelope text-primario fs-5"></i>
+                  <span><strong>Correo:</strong> {{ empresa.correo }}</span>
+                </li>
+              {% endif %}
+              {% if empresa.direccion %}
+                <li class="d-flex align-items-start gap-2">
+                  <i class="bi bi-geo-alt text-acento fs-5"></i>
+                  <span><strong>Ubicación:</strong> {{ empresa.direccion }}, {{ empresa.ciudad }}</span>
+                </li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="form-wrapper-card p-4 p-md-5">
+            {% if prospecto_creado %}
+              <div class="confirmation-box p-4 mb-4" id="confirmacion-solicitud">
+                <div class="d-flex align-items-start gap-3">
+                  <div class="text-success fs-2 lh-1">
+                    <i class="bi bi-check-circle-fill"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <h3 class="h5 fw-bold text-success mb-1">¡Solicitud recibida con éxito!</h3>
+                    <p class="small text-dark mb-3">
+                      Gracias, <strong>{{ prospecto_creado.nombre }}</strong>. Hemos registrado tu solicitud para
+                      <strong>{{ prospecto_creado.servicio_interes }}</strong>.
+                      Si deseas acelerar la atención o enviar fotos del espacio, escríbenos ahora mismo por WhatsApp.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                      <a href="{{ whatsapp_confirmacion_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp rounded-pill px-4">
+                        <i class="bi bi-whatsapp me-2"></i>Continuar por WhatsApp
+                      </a>
+                      <a href="#cotizar" class="btn btn-outline-secondary rounded-pill px-3" onclick="document.getElementById('confirmacion-solicitud').style.display='none';">
+                        Enviar otra consulta
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            <h3 class="h5 fw-bold mb-1">Cuéntanos sobre tu proyecto</h3>
+            <p class="small text-secondary mb-4">Sin compromiso. Respuesta rápida en horario comercial.</p>
+
+            <form method="post" action="{% url 'landing' %}#cotizar" novalidate>
+              {% csrf_token %}
+              {{ form.tiempo_firma }}
+              <div class="campo-trampa-wrapper" aria-hidden="true">
+                <label for="{{ form.sitio_web_ref.id_for_label }}">Sitio web de referencia</label>
+                {{ form.sitio_web_ref }}
+              </div>
+
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger small">
+                  {{ form.non_field_errors }}
+                  {% if rate_limit_superado %}
+                    <div class="mt-2">
+                      <a href="{{ whatsapp_general_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm rounded-pill px-3">
+                        <i class="bi bi-whatsapp me-1"></i>Escribir directo por WhatsApp
+                      </a>
+                    </div>
+                  {% endif %}
+                </div>
+              {% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="{{ form.nombre.id_for_label }}" class="form-label fw-medium small">
+                    {{ form.nombre.label }} <span class="text-danger">*</span>
+                  </label>
+                  {{ form.nombre }}
+                  {% if form.nombre.errors %}
+                    <div class="text-danger small mt-1">{{ form.nombre.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.telefono.id_for_label }}" class="form-label fw-medium small">
+                    {{ form.telefono.label }} <span class="text-danger">*</span>
+                  </label>
+                  {{ form.telefono }}
+                  {% if form.telefono.errors %}
+                    <div class="text-danger small mt-1">{{ form.telefono.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.correo.id_for_label }}" class="form-label fw-medium small">
+                    {{ form.correo.label }}
+                  </label>
+                  {{ form.correo }}
+                  {% if form.correo.errors %}
+                    <div class="text-danger small mt-1">{{ form.correo.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label for="{{ form.ciudad.id_for_label }}" class="form-label fw-medium small">
+                    {{ form.ciudad.label }} <span class="text-danger">*</span>
+                  </label>
+                  {{ form.ciudad }}
+                  {% if form.ciudad.errors %}
+                    <div class="text-danger small mt-1">{{ form.ciudad.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-12">
+                  <label for="{{ form.servicio_interes.id_for_label }}" class="form-label fw-medium small">
+                    {{ form.servicio_interes.label }} <span class="text-danger">*</span>
+                  </label>
+                  {{ form.servicio_interes }}
+                  {% if form.servicio_interes.errors %}
+                    <div class="text-danger small mt-1">{{ form.servicio_interes.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-12">
+                  <label for="{{ form.medidas_o_detalle.id_for_label }}" class="form-label fw-medium small">
+                    {{ form.medidas_o_detalle.label }} <span class="text-danger">*</span>
+                  </label>
+                  {{ form.medidas_o_detalle }}
+                  {% if form.medidas_o_detalle.errors %}
+                    <div class="text-danger small mt-1">{{ form.medidas_o_detalle.errors|join:", " }}</div>
+                  {% endif %}
+                </div>
+
+                <div class="col-12 pt-2">
+                  <button type="submit" class="btn btn-primario btn-lg w-100 rounded-pill">
+                    <i class="bi bi-send-check me-2"></i>Enviar Solicitud de Cotización
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contacto" class="bg-primario text-white py-5">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <h4 class="h5 fw-bold mb-1">{{ empresa.nombre_comercial }}</h4>
+          {% if empresa.eslogan %}
+            <p class="small text-white-50 mb-2">{{ empresa.eslogan }}</p>
+          {% endif %}
+          <p class="small mb-0 text-white-50">
+            {% if empresa.direccion %}{{ empresa.direccion }} · {% endif %}{{ empresa.ciudad }}, Ecuador
+          </p>
+        </div>
+        <div class="col-lg-6 text-lg-end">
+          <div class="d-flex flex-wrap justify-content-lg-end gap-3 small mb-2">
+            {% if empresa.telefono_legible %}
+              <a href="{{ whatsapp_general_url }}" target="_blank" rel="noopener" class="text-white text-decoration-none">
+                <i class="bi bi-whatsapp me-1"></i>{{ empresa.telefono_legible }}
+              </a>
+            {% endif %}
+            {% if empresa.correo %}
+              <a href="mailto:{{ empresa.correo }}" class="text-white text-decoration-none">
+                <i class="bi bi-envelope me-1"></i>{{ empresa.correo }}
+              </a>
+            {% endif %}
+          </div>
+          <div class="small text-white-50">
+            <a href="{% url 'crm_dashboard' %}" class="text-white-50 text-decoration-none">
+              <i class="bi bi-shield-lock me-1"></i>Acceso equipo
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp -->
+  <a href="{{ whatsapp_general_url }}"
+     target="_blank"
+     rel="noopener"
+     class="whatsapp-float"
+     aria-label="Contactar por WhatsApp">
+    <i class="bi bi-whatsapp fs-4"></i>
+    <span>WhatsApp</span>
+  </a>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const botones = document.querySelectorAll('.js-select-service');
+      const campoServicio = document.getElementById('id_servicio_interes');
+      if (!campoServicio) return;
+
+      botones.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          const valor = boton.getAttribute('data-service');
+          if (valor) {
+            campoServicio.value = valor;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
