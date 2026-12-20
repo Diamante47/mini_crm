@@ -13,12 +13,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env_path = BASE_DIR / '.env'
 load_dotenv(env_path)
 
+
+def _env_bool(nombre, default=False):
+    return os.getenv(nombre, str(default)).strip().lower() in ('true', '1', 'yes', 'si')
+
+
 SECRET_KEY = os.getenv(
     'SECRET_KEY',
     'django-insecure-mini-crm-dev-key-cambiar-en-produccion',
 )
 
-DEBUG = os.getenv('DEBUG', 'True').strip().lower() in ('true', '1', 'yes', 'si')
+DEBUG = _env_bool('DEBUG', True)
+
 
 def _normalizar_host(host):
     host = host.strip()
@@ -53,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -144,6 +151,15 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -161,22 +177,18 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SECURE_REFERRER_POLICY = 'same-origin'
 
-# Seguridad adicional en producción (compatible con proxy HTTPS de PythonAnywhere)
+# Seguridad adicional en producción (compatible con HTTP inicial en Dokploy y proxy HTTPS)
 EJECUTANDO_TESTS = 'test' in sys.argv
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    CSRF_COOKIE_SECURE = not EJECUTANDO_TESTS
-    SESSION_COOKIE_SECURE = not EJECUTANDO_TESTS
-    SECURE_SSL_REDIRECT = (
-        False
-        if EJECUTANDO_TESTS
-        else os.getenv('SECURE_SSL_REDIRECT', 'True').strip().lower() in ('true', '1', 'yes', 'si')
-    )
+    CSRF_COOKIE_SECURE = False if EJECUTANDO_TESTS else _env_bool('CSRF_COOKIE_SECURE', True)
+    SESSION_COOKIE_SECURE = False if EJECUTANDO_TESTS else _env_bool('SESSION_COOKIE_SECURE', True)
+    SECURE_SSL_REDIRECT = False if EJECUTANDO_TESTS else _env_bool('SECURE_SSL_REDIRECT', True)
     SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '3600'))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
     SECURE_HSTS_PRELOAD = False
 
-# Logging para capturar errores en error.log de PythonAnywhere cuando DEBUG=False
+# Logging para capturar errores en consola/Dokploy (y error.log en PythonAnywhere) cuando DEBUG=False
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

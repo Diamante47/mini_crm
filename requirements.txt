@@ -2,5 +2,6 @@ Django>=5.1,<7.0
 python-dotenv>=1.0.1
 Pillow>=10.0.0
 tzdata>=2024.1
-# Driver de PostgreSQL para producción (instalar en servidor con PostgreSQL):
-# psycopg[binary]>=3.2.0
+psycopg[binary]>=3.2.0
+gunicorn
+whitenoise
